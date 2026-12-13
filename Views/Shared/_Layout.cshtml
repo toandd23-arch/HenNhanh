@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ProjectName | Service Booking</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('booking-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body class="@(ViewContext.RouteData.Values["controller"]?.ToString()=="Home" && ViewContext.RouteData.Values["action"]?.ToString()=="Index" ? "market-home" : "")">
+<a class="skip" href="#main">Skip to content</a>
+<header><nav>
+<a class="brand" asp-controller="Home" asp-action="Index">ProjectName</a>
+<div class="navlinks">
+<details class="dropdown"><summary>Categories</summary><div class="dropdown-menu">@foreach(var c in new[]{"Beauty","Wellness","Fitness","Consultation"}){<a asp-controller="Home" asp-action="Index" asp-route-category="@c">@c</a>}</div></details>
+<a class="@(ViewContext.RouteData.Values["controller"]?.ToString()=="Home"?"active":"")" asp-controller="Home" asp-action="Index">Home</a>
+<a asp-controller="Home" asp-action="Index" asp-fragment="services">Services</a>
+@if(User.Identity?.IsAuthenticated==true){if(User.IsInRole("Customer")){<a asp-controller="Booking" asp-action="Index">My appointments</a>}else{<a asp-controller="Admin" asp-action="Index">Workspace</a>}}
+</div>
+<div class="navlinks navright">
+
+<button id="themeToggle" class="outline theme" type="button" aria-label="Switch color theme">☾</button>
+@if(User.Identity?.IsAuthenticated==true){<details class="dropdown"><summary>@User.Identity.Name</summary><div class="dropdown-menu"><form asp-controller="Account" asp-action="Logout" method="post"><button class="outline">Sign out</button></form></div></details>}else{<a asp-controller="Account" asp-action="Login">Sign in</a><a class="btn" asp-controller="Account" asp-action="Register">Register</a>}
+</div></nav></header>
+<main id="main">@if(TempData["Message"]!=null){<div class="notice" role="status">@TempData["Message"]</div>}@RenderBody()</main>
+<footer class="sitefooter"><div class="footergrid"><div><h3>ProjectName</h3><p>Online appointment and service booking platform.</p><p>Student project · ASP.NET Core MVC</p></div><div><h3>Explore</h3><a asp-controller="Home" asp-action="Index">Home</a><a asp-controller="Home" asp-action="Index" asp-fragment="services">All services</a><a asp-controller="Home" asp-action="Index" asp-route-category="Wellness">Wellness</a></div><div><h3>Account</h3>@if(User.Identity?.IsAuthenticated==true){if(User.IsInRole("Customer")){<a asp-controller="Booking" asp-action="Index">My appointments</a>}else{<a asp-controller="Admin" asp-action="Index">Workspace</a>}}else{<a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controller="Account" asp-action="Register">Register</a>}</div><div><h3>Help</h3><p>Choose a service, specialist and available time to make an appointment.</p><a asp-controller="Home" asp-action="Index" asp-fragment="guide">Booking guide</a></div></div><div class="footerbottom">© @DateTime.Now.Year ProjectName <span>Academic demonstration</span></div><div style="padding:0 32px 12px;font-size:12px">Banner photo: <a style="display:inline" href="https://unsplash.com/photos/0djh9Zadd74">Yanhao Fang / Unsplash</a></div></footer>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts",false)
+</body></html>

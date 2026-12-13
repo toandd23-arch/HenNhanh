@@ -1,0 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+namespace ServiceBooking.Models;
+public class Service { public int Id {get;set;} [Required] public string Name {get;set;} = ""; [Required] public string Category {get;set;} = ""; [Range(15,240)] public int Duration {get;set;} = 60; [Range(1000,100000000)] public decimal Price {get;set;} public string? Description {get;set;} }
+public class Specialist { public int Id {get;set;} public string Name {get;set;} = ""; public string Bio {get;set;} = ""; public int[] ServiceIds {get;set;} = []; }
+public class User { public int Id {get;set;} public string Name {get;set;} = ""; public string Email {get;set;} = ""; public string PasswordHash {get;set;} = ""; public string Role {get;set;} = "Customer"; public int? SpecialistId {get;set;} }
+public enum BookingStatus { Pending, Confirmed, Completed, Cancelled, NoShow }
+public class Appointment { public int Id {get;set;} public int CustomerId {get;set;} public int ServiceId {get;set;} public int SpecialistId {get;set;} public string ServiceName {get;set;} = ""; public string SpecialistName {get;set;} = ""; public string CustomerName {get;set;} = ""; public DateTime Start {get;set;} public DateTime End {get;set;} public decimal Price {get;set;} public BookingStatus Status {get;set;} public string? Notes {get;set;} }
+public class BookingInput { [Range(1,int.MaxValue)] public int ServiceId {get;set;} [Range(1,int.MaxValue)] public int SpecialistId {get;set;} [Required] public DateOnly? Date {get;set;} [Required] public string? Time {get;set;} [StringLength(300)] public string? Notes {get;set;} }
+public class LoginInput { [Required,EmailAddress] public string Email {get;set;} = ""; [Required,DataType(DataType.Password)] public string Password {get;set;} = ""; }
+public class RegisterInput : LoginInput { [Required,StringLength(60,MinimumLength=2)] public string Name {get;set;} = ""; [Required,Compare(nameof(Password)),DataType(DataType.Password)] public string ConfirmPassword {get;set;} = ""; }
