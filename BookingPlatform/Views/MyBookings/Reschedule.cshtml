@@ -1,0 +1,59 @@
+@model RescheduleViewModel
+@{
+    ViewData["Title"] = "Đổi giờ hẹn";
+    var b = Model.Booking;
+}
+<div class="booking-page">
+    <div class="container booking-wrap">
+        <div class="row g-4">
+            <div class="col-lg-4 order-lg-2">
+                <aside class="summary @Icons.Tone(b.Service.CategoryId)">
+                    <span class="tag">Lịch hẹn #@b.Id</span>
+                    <h2>@b.Service.Name</h2>
+                    <dl>
+                        <div><dt>Chuyên viên</dt><dd>@b.Specialist.User.FullName</dd></div>
+                        <div><dt>Giờ hiện tại</dt><dd>@Fmt.Range(b.StartAt, b.EndAt)</dd></div>
+                    </dl>
+                    <p class="small mb-0">Sau khi đổi, lịch hẹn chuyển về "Chờ xác nhận" để chuyên viên xác nhận lại.</p>
+                </aside>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="panel-white">
+                    <h1>Chọn giờ mới</h1>
+                    <form asp-action="Reschedule" asp-route-id="@b.Id" method="post">
+                        <div id="slot-picker"
+                             data-slots-url="@Url.Action("Slots", "Booking")"
+                             data-service="@b.ServiceId"
+                             data-specialist="@b.SpecialistId"
+                             data-exclude="@b.Id"
+                             data-mode="select">
+                            <div class="day-strip">
+                                @foreach (var d in Model.Days)
+                                {
+                                    <button type="button" class="day" data-date="@d.ToString("yyyy-MM-dd")">
+                                        <small>@Fmt.DayShort(d.DayOfWeek)</small>
+                                        <strong>@d.Day</strong>
+                                        <small>@($"Th{d.Month}")</small>
+                                    </button>
+                                }
+                            </div>
+                            <div class="slot-head">
+                                <h2>Giờ còn trống</h2>
+                            </div>
+                            <div id="slot-list" class="slot-list"></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <a class="btn btn-light btn-lg" asp-action="Index">Quay lại</a>
+                            <button class="btn btn-primary btn-lg" id="slot-submit" disabled>Lưu giờ mới</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

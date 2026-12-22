@@ -1,0 +1,14 @@
+@model Service
+<article class="svc @Icons.Tone(Model.CategoryId)">
+    <div class="svc-top">
+        <span class="tone-icon sm">@Icons.Get(Icons.ForCategory(Model.Category?.Name))</span>
+        <span class="svc-cat">@Model.Category?.Name</span>
+    </div>
+    <h3>@Model.Name</h3>
+    <p>@Fmt.Short(Model.Description, 120)</p>
+    <div class="svc-meta">
+        <span class="svc-time">@Icons.Get("clock") @Fmt.Duration(Model.DurationMinutes)</span>
+        <span class="svc-price">@Fmt.Money(Model.Price)</span>
+    </div>
+    <a class="btn btn-outline-primary" asp-area="" asp-controller="Booking" asp-action="ChooseSpecialist" asp-route-serviceId="@Model.Id">Đặt lịch</a>
+</article>

@@ -1,0 +1,25 @@
+@model Booking
+@{
+    ViewData["Title"] = "Đặt lịch thành công";
+}
+<div class="booking-page">
+    <div class="container booking-wrap narrow">
+        <div class="confirm-card text-center">
+            <div class="success-mark">@Icons.Get("check")</div>
+            <h1>Đã đặt lịch thành công</h1>
+            <p>Mã lịch hẹn <strong>#@Model.Id</strong>. Lịch đang <span class="@BookingRules.BadgeClass(Model.Status)">@BookingRules.Label(Model.Status)</span> và sẽ được chuyên viên xác nhận sớm.</p>
+
+            <dl class="confirm-list text-start">
+                <div><dt>Dịch vụ</dt><dd>@Model.Service.Name</dd></div>
+                <div><dt>Chuyên viên</dt><dd>@Model.Specialist.User.FullName</dd></div>
+                <div><dt>Thời gian</dt><dd>@Fmt.Day(Model.StartAt.DayOfWeek), @Fmt.Range(Model.StartAt, Model.EndAt)</dd></div>
+                <div class="total"><dt>Giá</dt><dd>@Fmt.Money(Model.Price)</dd></div>
+            </dl>
+
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <a class="btn btn-primary btn-lg" asp-controller="MyBookings" asp-action="Index">Xem lịch hẹn của tôi</a>
+                <a class="btn btn-light btn-lg" asp-controller="Services" asp-action="Index">Đặt thêm dịch vụ</a>
+            </div>
+        </div>
+    </div>
+</div>

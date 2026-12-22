@@ -1,0 +1,30 @@
+@model Booking
+@{
+    // Nút đổi trạng thái theo sơ đồ trong BookingRules. Cần truyền ViewData["StatusArea"], ViewData["StatusController"]
+    var area = ViewData["StatusArea"]?.ToString() ?? "";
+    var controller = ViewData["StatusController"]?.ToString() ?? "Bookings";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var next = BookingRules.NextStatuses(Model.Status);
+    var started = Model.StartAt <= DateTime.Now;
+}
+@if (next.Length == 0)
+{
+    <span class="text-muted small">—</span>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-1 justify-content-end">
+        @foreach (var s in next)
+        {
+            if (BookingRules.RequiresStarted(s) && !started) { continue; }
+            var needConfirm = s is BookingStatus.Cancelled or BookingStatus.NoShow;
+            <form asp-area="@area" asp-controller="@controller" asp-action="ChangeStatus" method="post"
+                  onsubmit="@(needConfirm ? "return confirm('Bạn chắc chắn muốn chuyển lịch hẹn sang \"" + BookingRules.Label(s) + "\"?');" : null)">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="status" value="@s" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="@BookingRules.ButtonClass(s)">@BookingRules.ActionLabel(s)</button>
+            </form>
+        }
+    </div>
+}

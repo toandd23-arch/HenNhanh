@@ -1,0 +1,60 @@
+@model ChooseTimeViewModel
+@{
+    ViewData["Title"] = "Chọn thời gian";
+    var s = Model.Service;
+    var sp = Model.Specialist;
+    var confirmUrl = Url.Action("Confirm", "Booking", new { serviceId = s.Id, specialistId = sp.Id });
+}
+<div class="booking-page">
+    <div class="container booking-wrap">
+        <partial name="_BookingSteps" model="3" />
+
+        <div class="row g-4">
+            <div class="col-lg-4 order-lg-2">
+                <aside class="summary @Icons.Tone(s.CategoryId)">
+                    <span class="tone-icon sm">@Icons.Get(Icons.ForCategory(s.Category.Name))</span>
+                    <h2>@s.Name</h2>
+                    <dl>
+                        <div><dt>Chuyên viên</dt><dd>@sp.User.FullName</dd></div>
+                        <div><dt>Thời lượng</dt><dd>@Fmt.Duration(s.DurationMinutes)</dd></div>
+                        <div class="total"><dt>Giá</dt><dd>@Fmt.Money(s.Price)</dd></div>
+                    </dl>
+                    <a asp-action="ChooseSpecialist" asp-route-serviceId="@s.Id">Đổi chuyên viên</a>
+                </aside>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="panel-white">
+                    <h1>Chọn ngày và giờ</h1>
+
+                    <div id="slot-picker"
+                         data-slots-url="@Url.Action("Slots", "Booking")"
+                         data-service="@s.Id"
+                         data-specialist="@sp.Id"
+                         data-confirm-url="@confirmUrl"
+                         data-mode="link">
+                        <div class="day-strip">
+                            @foreach (var d in Model.Days)
+                            {
+                                <button type="button" class="day" data-date="@d.ToString("yyyy-MM-dd")">
+                                    <small>@Fmt.DayShort(d.DayOfWeek)</small>
+                                    <strong>@d.Day</strong>
+                                    <small>@($"Th{d.Month}")</small>
+                                </button>
+                            }
+                        </div>
+                        <div class="slot-head">
+                            <h2>Giờ còn trống</h2>
+                            <div class="slot-legend"><span><i></i>Bấm vào giờ để đặt</span></div>
+                        </div>
+                        <div id="slot-list" class="slot-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

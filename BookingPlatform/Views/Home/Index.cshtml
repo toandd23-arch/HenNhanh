@@ -1,0 +1,230 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Đặt lịch dịch vụ trực tuyến";
+    var today = DateTime.Today;
+    var picked = today.AddDays(1);
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1>Đặt lịch hẹn trong một phút, không cần gọi điện</h1>
+                <p class="hero-lead">Chọn dịch vụ, chọn người thực hiện, chọn giờ còn trống. Lịch hẹn được ghi nhận ngay và bạn có thể đổi giờ bất cứ lúc nào trước buổi hẹn.</p>
+
+                <form asp-controller="Services" asp-action="Index" method="get" class="search-box" role="search">
+                    @Icons.Get("search")
+                    <input name="q" placeholder="Ví dụ: chăm sóc da, yoga, IELTS" aria-label="Tìm dịch vụ" />
+                    <button class="btn btn-primary">Tìm dịch vụ</button>
+                </form>
+
+                <div class="quick-cats">
+                    @foreach (var c in Model.Categories)
+                    {
+                        <a asp-controller="Services" asp-action="Index" asp-route-categoryId="@c.Id">@Icons.Get(Icons.ForCategory(c.Name)) @c.Name</a>
+                    }
+                </div>
+
+                <div class="hero-proof">
+                    <div><strong>@Model.ServiceCount</strong>dịch vụ đang nhận lịch</div>
+                    <div><strong>@Model.SpecialistCount</strong>chuyên viên</div>
+                    <div><strong>24/7</strong>đặt lịch trực tuyến</div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="widget" aria-hidden="true">
+                    <div class="widget-head">
+                        <span class="avatar">TL</span>
+                        <div>
+                            <strong>Khám da liễu</strong>
+                            <small>BS. Trần Thị Lan, 30 phút</small>
+                        </div>
+                        <span class="widget-price">250.000 đ</span>
+                    </div>
+                    <div class="widget-month">
+                        Tháng @today.Month, @today.Year
+                        <span>Chọn ngày</span>
+                    </div>
+                    <div class="widget-days">
+                        @for (var i = 0; i < 5; i++)
+                        {
+                            var d = today.AddDays(i);
+                            <span class="@(i == 1 ? "active" : "")"><small>@Fmt.DayShort(d.DayOfWeek)</small>@d.Day</span>
+                        }
+                    </div>
+                    <div class="widget-slots">
+                        <span>08:00</span><span class="taken">08:30</span><span>09:00</span><span class="picked">09:30</span>
+                        <span class="taken">10:00</span><span>10:30</span><span>13:30</span><span>14:00</span>
+                    </div>
+                    <div class="widget-legend">
+                        <span><i style="background:#e2f6ee;border:1px solid #a8e3cc"></i>Còn trống</span>
+                        <span><i style="background:#f1f2f6"></i>Đã có người đặt</span>
+                    </div>
+                    <div class="widget-foot">
+                        <span>@Fmt.Day(picked.DayOfWeek), 09:30</span>
+                        <span class="btn btn-primary">Xác nhận đặt lịch</span>
+                    </div>
+                    <div class="widget-toast">
+                        <span class="tick">@Icons.Get("check")</span>
+                        <div>
+                            <strong>Đã đặt lịch thành công</strong>
+                            <small>Mã lịch hẹn #1024</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="nganh-nghe">
+    <div class="container">
+        <div class="section-head">
+            <h2>Bạn đang tìm dịch vụ gì?</h2>
+            <p>Mỗi lĩnh vực có đội ngũ chuyên viên riêng. Giờ trống được cập nhật theo lịch làm việc thật của từng người.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var c in Model.Categories)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <a class="cat-tile @Icons.Tone(c.Id)" asp-controller="Services" asp-action="Index" asp-route-categoryId="@c.Id">
+                        <span class="tone-icon">@Icons.Get(Icons.ForCategory(c.Name))</span>
+                        <h3>@c.Name</h3>
+                        <p>@c.Description</p>
+                        <span class="count">@c.ServiceCount dịch vụ @Icons.Get("arrow")</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section-mist">
+    <div class="container">
+        <div class="section-head-row">
+            <div class="section-head">
+                <h2>Dịch vụ nổi bật</h2>
+                <p>Giá và thời lượng hiển thị rõ trước khi bạn đặt.</p>
+            </div>
+            <a asp-controller="Services" asp-action="Index" class="link-more">Xem tất cả dịch vụ @Icons.Get("arrow")</a>
+        </div>
+        <div class="row g-4">
+            @foreach (var s in Model.FeaturedServices)
+            {
+                <div class="col-md-6 col-lg-4"><partial name="_ServiceCard" model="s" /></div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section" id="cach-dat-lich">
+    <div class="container">
+        <div class="section-head">
+            <h2>Đặt lịch qua ba bước</h2>
+            <p>Bạn xem giờ trống mà không cần đăng nhập. Chỉ cần tài khoản ở bước xác nhận.</p>
+        </div>
+        <div class="steps-row">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Chọn dịch vụ</h3>
+                <p>Tìm theo tên hoặc lĩnh vực, xem trước giá và thời gian thực hiện.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Chọn chuyên viên và giờ</h3>
+                <p>Chỉ những khung giờ thật sự còn trống mới hiện ra, nên không bao giờ bị trùng với người khác.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Nhận xác nhận</h3>
+                <p>Lịch hẹn lưu ngay vào tài khoản. Đổi giờ hoặc hủy được nếu còn hơn @BookingRules.MinHoursBeforeChange tiếng trước giờ hẹn.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0" id="doanh-nghiep">
+    <div class="container">
+        <div class="biz">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-6">
+                    <h2>Cơ sở dịch vụ quản lý lịch hẹn ở một nơi</h2>
+                    <p>Phòng khám, spa, phòng tập hay trung tâm đào tạo đều dùng chung một hệ thống: chuyên viên tự xếp lịch làm việc, quản trị viên theo dõi lịch hẹn và doanh thu.</p>
+                    <ul class="biz-list">
+                        <li><span class="icon-wrap">@Icons.Get("calendar")</span><div><strong>Lịch làm việc theo ca</strong><span>Mỗi chuyên viên tự đặt ca hằng tuần và ngày nghỉ.</span></div></li>
+                        <li><span class="icon-wrap">@Icons.Get("shield")</span><div><strong>Không bao giờ trùng lịch</strong><span>Hai khách cùng chọn một giờ thì chỉ người xác nhận trước được ghi nhận.</span></div></li>
+                        <li><span class="icon-wrap">@Icons.Get("list")</span><div><strong>Theo dõi trạng thái</strong><span>Chờ xác nhận, đã xác nhận, hoàn thành, đã hủy, khách không đến.</span></div></li>
+                        <li><span class="icon-wrap">@Icons.Get("chart")</span><div><strong>Số liệu hằng ngày</strong><span>Lịch hôm nay, doanh thu tháng, tỷ lệ khách không đến.</span></div></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <div class="agenda-mock" aria-hidden="true">
+                        <div class="agenda-mock-head">
+                            <strong>Lịch hôm nay</strong>
+                            <span class="text-muted small">@Fmt.Day(today.DayOfWeek), @Fmt.Date(today)</span>
+                        </div>
+                        <div class="agenda-mock-row"><b>08:00</b><div>Nguyễn Minh Anh<small>Chăm sóc da mặt cơ bản</small></div><span class="status status-completed">Đã hoàn thành</span></div>
+                        <div class="agenda-mock-row"><b>09:30</b><div>Lê Hoàng Phúc<small>Massage body đá nóng</small></div><span class="status status-confirmed">Đã xác nhận</span></div>
+                        <div class="agenda-mock-row"><b>13:30</b><div>Phạm Thu Hà<small>Chăm sóc da mặt cơ bản</small></div><span class="status status-pending">Chờ xác nhận</span></div>
+                        <div class="agenda-mock-row"><b>15:00</b><div>Võ Đức Duy<small>Massage body đá nóng</small></div><span class="status status-confirmed">Đã xác nhận</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-mist" id="hoi-dap">
+    <div class="container narrow">
+        <div class="section-head">
+            <h2>Câu hỏi thường gặp</h2>
+        </div>
+        <div class="accordion faq" id="faq">
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Tôi có cần tạo tài khoản để đặt lịch không?</button>
+                </h3>
+                <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faq">
+                    <div class="accordion-body">Bạn xem dịch vụ và giờ trống mà không cần đăng nhập. Đến bước xác nhận, hệ thống yêu cầu đăng nhập để lưu lịch hẹn vào tài khoản của bạn.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">Làm sao để đổi giờ hoặc hủy lịch?</button>
+                </h3>
+                <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                    <div class="accordion-body">Vào mục "Lịch hẹn của tôi" và chọn lịch cần đổi. Bạn đổi hoặc hủy được nếu còn hơn @BookingRules.MinHoursBeforeChange tiếng trước giờ hẹn.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Hai người cùng chọn một giờ thì sao?</button>
+                </h3>
+                <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                    <div class="accordion-body">Hệ thống chỉ ghi nhận người xác nhận trước. Người còn lại được báo khung giờ vừa có người đặt và chọn giờ khác.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Tôi là chuyên viên, làm sao để nhận lịch?</button>
+                </h3>
+                <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq">
+                    <div class="accordion-body">Quản trị viên của cơ sở sẽ tạo tài khoản cho bạn. Sau khi đăng nhập, bạn thiết lập ca làm việc và khách có thể đặt lịch ngay.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta">
+            <div>
+                <h2>Sẵn sàng cho lịch hẹn tiếp theo?</h2>
+                <p>Tạo tài khoản miễn phí và quản lý mọi lịch hẹn ở một nơi.</p>
+            </div>
+            <a class="btn btn-white btn-lg" asp-controller="Account" asp-action="Register">Tạo tài khoản miễn phí</a>
+        </div>
+    </div>
+</section>
