@@ -1,0 +1,48 @@
+@model ChooseSpecialistViewModel
+@{
+    ViewData["Title"] = "Chọn chuyên viên";
+    var s = Model.Service;
+}
+<div class="booking-page">
+    <div class="container booking-wrap">
+        <partial name="_BookingSteps" model="2" />
+
+        <div class="row g-4">
+            <div class="col-lg-4 order-lg-2">
+                <aside class="summary @Icons.Tone(s.CategoryId)">
+                    <span class="tone-icon sm">@Icons.Get(Icons.ForCategory(s.Category.Name))</span>
+                    <h2>@s.Name</h2>
+                    <p>@s.Description</p>
+                    <dl>
+                        <div><dt>Lĩnh vực</dt><dd>@s.Category.Name</dd></div>
+                        <div><dt>Thời lượng</dt><dd>@Fmt.Duration(s.DurationMinutes)</dd></div>
+                        <div class="total"><dt>Giá</dt><dd>@Fmt.Money(s.Price)</dd></div>
+                    </dl>
+                    <a asp-controller="Services" asp-action="Index">Chọn dịch vụ khác</a>
+                </aside>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="panel-white">
+                    <h1>Bạn muốn đặt với ai?</h1>
+                    @if (Model.Specialists.Count == 0)
+                    {
+                        <div class="empty">Dịch vụ này hiện chưa có chuyên viên nhận lịch. Bạn chọn dịch vụ khác nhé.</div>
+                    }
+                    @foreach (var sp in Model.Specialists)
+                    {
+                        <a class="specialist-row" asp-action="ChooseTime" asp-route-serviceId="@s.Id" asp-route-specialistId="@sp.Id">
+                            <span class="avatar">@Fmt.Initials(sp.User.FullName)</span>
+                            <div class="flex-grow-1">
+                                <strong>@sp.User.FullName</strong>
+                                <small>@sp.Title</small>
+                                <p>@sp.Bio</p>
+                            </div>
+                            <span class="btn btn-outline-primary">Chọn giờ</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

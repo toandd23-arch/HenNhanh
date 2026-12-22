@@ -1,0 +1,40 @@
+@model ConfirmBookingViewModel
+@{
+    ViewData["Title"] = "Xác nhận đặt lịch";
+    var s = Model.Service!;
+    var sp = Model.Specialist!;
+    var end = Model.StartAt.AddMinutes(s.DurationMinutes);
+}
+<div class="booking-page">
+    <div class="container booking-wrap narrow">
+        <partial name="_BookingSteps" model="4" />
+
+        <div class="confirm-card">
+            <h1>Kiểm tra lại thông tin</h1>
+            <p class="mb-0">Bấm xác nhận để giữ giờ này cho bạn.</p>
+            <dl class="confirm-list">
+                <div><dt>Dịch vụ</dt><dd>@s.Name</dd></div>
+                <div><dt>Chuyên viên</dt><dd>@sp.User.FullName</dd></div>
+                <div><dt>Ngày</dt><dd>@Fmt.Day(Model.StartAt.DayOfWeek), @Fmt.Date(Model.StartAt)</dd></div>
+                <div><dt>Giờ</dt><dd>@Fmt.Time(Model.StartAt) - @Fmt.Time(end)</dd></div>
+                <div class="total"><dt>Thanh toán tại quầy</dt><dd class="fs-5 fw-bold">@Fmt.Money(s.Price)</dd></div>
+            </dl>
+
+            <form asp-action="Confirm" method="post">
+                <input type="hidden" asp-for="ServiceId" />
+                <input type="hidden" asp-for="SpecialistId" />
+                <input type="hidden" name="StartAt" value="@Model.StartAt.ToString("yyyy-MM-ddTHH:mm:ss")" />
+
+                <label for="Note" class="form-label">Ghi chú cho chuyên viên (không bắt buộc)</label>
+                <textarea asp-for="Note" class="form-control" rows="3" maxlength="500" placeholder="Ví dụ: da nhạy cảm, muốn tập trung vùng vai gáy"></textarea>
+
+                <p class="small text-muted mt-3">Bạn đổi giờ hoặc hủy miễn phí được nếu còn hơn @BookingRules.MinHoursBeforeChange tiếng trước giờ hẹn.</p>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a class="btn btn-light btn-lg" asp-action="ChooseTime" asp-route-serviceId="@Model.ServiceId" asp-route-specialistId="@Model.SpecialistId">Chọn giờ khác</a>
+                    <button class="btn btn-primary btn-lg flex-grow-1">Xác nhận đặt lịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

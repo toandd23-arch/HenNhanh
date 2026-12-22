@@ -1,0 +1,22 @@
+@model IPagedResult
+@{
+    if (Model.TotalPages <= 1) { return; }
+
+    string PageUrl(int p)
+    {
+        var q = Context.Request.Query.ToDictionary(k => k.Key, v => (string?)v.Value.ToString());
+        q["Page"] = p.ToString();
+        return Context.Request.Path + QueryString.Create(q).ToUriComponent();
+    }
+}
+<nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Phân trang">
+    <span class="small text-muted">Trang @Model.Page / @Model.TotalPages (@Model.Total kết quả)</span>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@PageUrl(Model.Page - 1)">Trước</a></li>
+        @for (var i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+        {
+            <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="@PageUrl(i)">@i</a></li>
+        }
+        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@PageUrl(Model.Page + 1)">Sau</a></li>
+    </ul>
+</nav>

@@ -1,0 +1,45 @@
+@model BookingListViewModel
+@{
+    ViewData["Title"] = "Lịch hẹn được giao";
+    ViewData["StatusArea"] = "Specialist";
+    ViewData["StatusController"] = "Appointments";
+    DateTime? lastDay = null;
+}
+
+<partial name="_BookingFilter" model="Model" />
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="empty">Không có lịch hẹn nào trong khoảng đã chọn.</div>
+}
+
+<div class="agenda">
+    @foreach (var b in Model.Result.Items)
+    {
+        if (lastDay != b.StartAt.Date)
+        {
+            lastDay = b.StartAt.Date;
+            <h2 class="agenda-day">@Fmt.Day(b.StartAt.DayOfWeek), @Fmt.Date(b.StartAt)</h2>
+        }
+        <div class="agenda-item">
+            <div class="agenda-time">
+                <strong>@Fmt.Time(b.StartAt)</strong>
+                <small>@Fmt.Time(b.EndAt)</small>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <strong>@b.Customer.FullName</strong>
+                    <span class="@BookingRules.BadgeClass(b.Status)">@BookingRules.Label(b.Status)</span>
+                </div>
+                <div class="small text-muted">@b.Service.Name, SĐT @b.Customer.PhoneNumber, mã #@b.Id</div>
+                @if (!string.IsNullOrEmpty(b.Note))
+                {
+                    <div class="small mt-1">Ghi chú của khách: @b.Note</div>
+                }
+            </div>
+            <partial name="_StatusActions" model="b" />
+        </div>
+    }
+</div>
+
+<partial name="_Pager" model="Model.Result" />

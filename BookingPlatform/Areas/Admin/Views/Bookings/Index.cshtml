@@ -1,0 +1,48 @@
+@model BookingListViewModel
+@{
+    ViewData["Title"] = "Lịch hẹn";
+    ViewData["StatusArea"] = "Admin";
+    ViewData["StatusController"] = "Bookings";
+}
+
+<partial name="_BookingFilter" model="Model" />
+
+<div class="panel-card p-0">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Thời gian</th>
+                    <th>Khách hàng</th>
+                    <th>Dịch vụ</th>
+                    <th>Chuyên viên</th>
+                    <th class="text-end">Giá</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Không có lịch hẹn nào.</td></tr>
+                }
+                @foreach (var b in Model.Result.Items)
+                {
+                    <tr>
+                        <td class="text-muted">#@b.Id</td>
+                        <td class="text-nowrap"><strong>@Fmt.Time(b.StartAt) - @Fmt.Time(b.EndAt)</strong><div class="small text-muted">@Fmt.Date(b.StartAt)</div></td>
+                        <td>@b.Customer.FullName<div class="small text-muted">@b.Customer.PhoneNumber</div></td>
+                        <td>@b.Service.Name</td>
+                        <td>@b.Specialist.User.FullName</td>
+                        <td class="text-end text-nowrap">@Fmt.Money(b.Price)</td>
+                        <td><span class="@BookingRules.BadgeClass(b.Status)">@BookingRules.Label(b.Status)</span></td>
+                        <td class="text-end"><partial name="_StatusActions" model="b" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pager" model="Model.Result" />

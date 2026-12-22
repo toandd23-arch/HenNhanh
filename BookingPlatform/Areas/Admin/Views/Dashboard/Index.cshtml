@@ -1,0 +1,69 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+    ViewData["StatusArea"] = "Admin";
+    ViewData["StatusController"] = "Bookings";
+}
+
+<div class="stat-grid">
+    <div class="stat"><span class="stat-icon">@Icons.Get("calendar")</span><div><span>Lịch hẹn hôm nay</span><strong>@Model.TodayCount</strong></div></div>
+    <div class="stat"><span class="stat-icon tone-4" style="background:var(--tone-bg);color:var(--tone-fg)">@Icons.Get("bell")</span><div><span>Đang chờ xác nhận</span><strong>@Model.PendingCount</strong></div></div>
+    <div class="stat"><span class="stat-icon">@Icons.Get("list")</span><div><span>Trong 7 ngày tới</span><strong>@Model.Next7DaysCount</strong></div></div>
+    <div class="stat"><span class="stat-icon tone-3" style="background:var(--tone-bg);color:var(--tone-fg)">@Icons.Get("chart")</span><div><span>Doanh thu tháng này</span><strong>@Fmt.Money(Model.MonthRevenue)</strong><small>Tính trên lịch đã hoàn thành</small></div></div>
+    <div class="stat"><span class="stat-icon tone-2" style="background:var(--tone-bg);color:var(--tone-fg)">@Icons.Get("user")</span><div><span>Tỷ lệ khách không đến</span><strong>@Model.MonthNoShowRate.ToString("0.#")%</strong><small>Trong tháng này</small></div></div>
+    <div class="stat"><span class="stat-icon">@Icons.Get("users")</span><div><span>Khách hàng</span><strong>@Model.CustomerCount</strong><small>@Model.ServiceCount dịch vụ, @Model.SpecialistCount chuyên viên</small></div></div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-6">
+        <div class="panel-card h-100">
+            <div class="panel-card-head">
+                <h2>Cần xác nhận</h2>
+                <a asp-controller="Bookings" asp-action="Index" asp-route-Status="Pending">Xem tất cả</a>
+            </div>
+            @if (Model.PendingBookings.Count == 0)
+            {
+                <p class="text-muted mb-0">Không có lịch nào đang chờ xác nhận.</p>
+            }
+            <table class="table align-middle">
+                <tbody>
+                    @foreach (var b in Model.PendingBookings)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><strong>@Fmt.Time(b.StartAt)</strong><div class="small text-muted">@Fmt.Date(b.StartAt)</div></td>
+                            <td><strong>@b.Customer.FullName</strong><div class="small text-muted">@b.Service.Name, @b.Specialist.User.FullName</div></td>
+                            <td class="text-end"><partial name="_StatusActions" model="b" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="panel-card h-100">
+            <div class="panel-card-head">
+                <h2>Lịch hôm nay</h2>
+                <span class="text-muted">@Fmt.Day(DateTime.Today.DayOfWeek), @Fmt.Date(DateTime.Today)</span>
+            </div>
+            @if (Model.TodayBookings.Count == 0)
+            {
+                <p class="text-muted mb-0">Hôm nay chưa có lịch hẹn nào.</p>
+            }
+            <table class="table align-middle">
+                <tbody>
+                    @foreach (var b in Model.TodayBookings)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><strong>@Fmt.Time(b.StartAt) - @Fmt.Time(b.EndAt)</strong></td>
+                            <td><strong>@b.Customer.FullName</strong><div class="small text-muted">@b.Service.Name, @b.Specialist.User.FullName</div></td>
+                            <td class="text-end"><span class="@BookingRules.BadgeClass(b.Status)">@BookingRules.Label(b.Status)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<p class="todo-note mt-4 mb-0">Phần nâng cao sẽ bổ sung: biểu đồ lịch hẹn theo ngày, tỷ lệ sử dụng thời gian của chuyên viên, doanh thu theo dịch vụ và xuất báo cáo Excel/PDF.</p>

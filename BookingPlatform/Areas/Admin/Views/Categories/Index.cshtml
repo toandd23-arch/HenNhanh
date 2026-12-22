@@ -1,0 +1,33 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Danh mục dịch vụ";
+}
+@section HeadActions {
+    <a class="btn btn-primary" asp-action="Create">Thêm danh mục</a>
+}
+
+<div class="panel-card p-0">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr><th>Tên danh mục</th><th>Mô tả</th><th class="text-center">Số dịch vụ</th><th class="text-end">Thao tác</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><strong>@c.Name</strong></td>
+                    <td class="text-muted">@c.Description</td>
+                    <td class="text-center">@c.Services.Count</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@c.Id">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Xóa danh mục này?');">
+                                <button class="btn btn-sm btn-outline-danger" disabled="@(c.Services.Count > 0)">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

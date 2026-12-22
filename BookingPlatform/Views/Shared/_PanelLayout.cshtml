@@ -1,0 +1,71 @@
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hẹn Nhanh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="panel-body">
+    <div class="panel">
+        <aside class="sidebar">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-mark">@Icons.Get("calendar")</span> Hẹn Nhanh</a>
+            <p class="sidebar-role">@(area == "Admin" ? "Quản trị viên" : "Chuyên viên")</p>
+
+            <nav class="sidebar-nav">
+                @if (area == "Admin")
+                {
+                    <a class="@Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">@Icons.Get("home") Tổng quan</a>
+                    <a class="@Active("Bookings")" asp-area="Admin" asp-controller="Bookings" asp-action="Index">@Icons.Get("calendar") Lịch hẹn</a>
+                    <a class="@Active("Services")" asp-area="Admin" asp-controller="Services" asp-action="Index">@Icons.Get("tag") Dịch vụ</a>
+                    <a class="@Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">@Icons.Get("grid") Danh mục</a>
+                    <a class="@Active("Specialists")" asp-area="Admin" asp-controller="Specialists" asp-action="Index">@Icons.Get("users") Chuyên viên</a>
+                    <span class="sidebar-todo">@Icons.Get("chart") Báo cáo <small>Sắp có</small></span>
+                }
+                else
+                {
+                    <a class="@Active("Appointments")" asp-area="Specialist" asp-controller="Appointments" asp-action="Index">@Icons.Get("list") Lịch hẹn được giao</a>
+                    <a class="@Active("Schedule")" asp-area="Specialist" asp-controller="Schedule" asp-action="Index">@Icons.Get("clock") Lịch làm việc</a>
+                    <span class="sidebar-todo">@Icons.Get("calendar") Lịch tuần/tháng <small>Sắp có</small></span>
+                }
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="avatar avatar-sm">@Fmt.Initials(currentUser?.FullName)</span>
+                    <div class="small lh-sm">
+                        <div class="fw-bold">@currentUser?.FullName</div>
+                        <a asp-area="" asp-controller="Account" asp-action="Profile">Hồ sơ cá nhân</a>
+                    </div>
+                </div>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn btn-light w-100">@Icons.Get("logout") Đăng xuất</button>
+                </form>
+            </div>
+        </aside>
+
+        <section class="panel-main">
+            <div class="panel-head">
+                <h1>@ViewData["Title"]</h1>
+                @await RenderSectionAsync("HeadActions", required: false)
+            </div>
+            <partial name="_Alerts" />
+            @RenderBody()
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

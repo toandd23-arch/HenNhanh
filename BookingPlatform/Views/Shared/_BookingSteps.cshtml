@@ -1,0 +1,11 @@
+@model int
+@{
+    string[] steps = ["Dịch vụ", "Chuyên viên", "Thời gian", "Xác nhận"];
+}
+<ol class="steps">
+    @for (var i = 0; i < steps.Length; i++)
+    {
+        var n = i + 1;
+        <li class="@(n < Model ? "done" : n == Model ? "current" : "")"><span>@n</span>@steps[i]</li>
+    }
+</ol>

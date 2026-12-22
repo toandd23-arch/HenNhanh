@@ -1,0 +1,50 @@
+@model List<Specialist>
+@{
+    ViewData["Title"] = "Chuyên viên";
+}
+@section HeadActions {
+    <a class="btn btn-primary" asp-action="Create">Thêm chuyên viên</a>
+}
+
+<div class="row g-3">
+    @foreach (var sp in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100 @(sp.IsActive ? "" : "row-muted")">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="avatar">@Fmt.Initials(sp.User.FullName)</span>
+                    <div class="flex-grow-1">
+                        <strong>@sp.User.FullName</strong>
+                        <div class="small text-muted">@sp.Title</div>
+                    </div>
+                    @if (!sp.IsActive)
+                    {
+                        <span class="status status-cancelled">Tạm ngừng</span>
+                    }
+                </div>
+                <div class="small text-muted mb-2">@sp.User.Email<br />@sp.User.PhoneNumber</div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    @foreach (var link in sp.SpecialistServices)
+                    {
+                        <span class="tag">@link.Service.Name</span>
+                    }
+                    @if (sp.SpecialistServices.Count == 0)
+                    {
+                        <span class="small text-danger">Chưa được phân công dịch vụ</span>
+                    }
+                </div>
+                <div class="small mb-3">
+                    @if (sp.WorkingHours.Count == 0)
+                    {
+                        <span class="text-danger">Chưa thiết lập lịch làm việc</span>
+                    }
+                    else
+                    {
+                        <span>@sp.WorkingHours.Select(w => w.DayOfWeek).Distinct().Count() ngày làm việc/tuần</span>
+                    }
+                </div>
+                <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@sp.Id">Sửa hồ sơ & phân công</a>
+            </div>
+        </div>
+    }
+</div>
